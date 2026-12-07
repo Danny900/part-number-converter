@@ -65,7 +65,7 @@
       const { useState, useRef, useEffect, useMemo } = React;
 
       // ============================================================================
-      // 1. SAMSUNG TO New Part Number TRANSLATION DICTIONARIES & ENGINE
+      // 1. SAMSUNG TO  TRANSLATION DICTIONARIES & ENGINE
       // ============================================================================
 
       const INVALID_MPN_MARKER = '[INVALID - CHECK MPN]';
@@ -88,16 +88,16 @@
       };
 
       const DISPLAY_SIZE_DICTIONARY = [
-        { samsung: '02 (2)', New Part Number: '01005', metric: '0402 Metric' },
-        { samsung: '03 (3)', New Part Number: '0201', metric: '0603 Metric' },
-        { samsung: '05 (5)', New Part Number: '0402', metric: '1005 Metric' },
-        { samsung: '10', New Part Number: '0603', metric: '1608 Metric' },
-        { samsung: '21', New Part Number: '0805', metric: '2012 Metric' },
-        { samsung: '31', New Part Number: '1206', metric: '3216 Metric' },
-        { samsung: '32', New Part Number: '1210', metric: '3225 Metric' },
-        { samsung: '42', New Part Number: '1808', metric: '4520 Metric' },
-        { samsung: '43', New Part Number: '1812', metric: '4532 Metric' },
-        { samsung: '55', New Part Number: '2220', metric: '5750 Metric' },
+        { samsung: '02 (2)', NewPartNumber: '01005', metric: '0402 Metric' },
+        { samsung: '03 (3)', NewPartNumber: '0201', metric: '0603 Metric' },
+        { samsung: '05 (5)', NewPartNumber: '0402', metric: '1005 Metric' },
+        { samsung: '10', NewPartNumber: '0603', metric: '1608 Metric' },
+        { samsung: '21', NewPartNumber: '0805', metric: '2012 Metric' },
+        { samsung: '31', NewPartNumber: '1206', metric: '3216 Metric' },
+        { samsung: '32', NewPartNumber: '1210', metric: '3225 Metric' },
+        { samsung: '42', NewPartNumber: '1808', metric: '4520 Metric' },
+        { samsung: '43', NewPartNumber: '1812', metric: '4532 Metric' },
+        { samsung: '55', NewPartNumber: '2220', metric: '5750 Metric' },
       ];
 
       const DIELECTRIC_DICTIONARY = {
@@ -190,7 +190,7 @@
         const oneCharSizeCandidate = normalized.slice(2, 3);
 
         let sizeRaw = '';
-        let New Part NumberSize = '';
+        let NewPartNumberSize = '';
         let offsetAfterSize = 4;
 
         if (twoCharSizeCandidate.length === 2 && SIZE_DICTIONARY[twoCharSizeCandidate]) {
@@ -204,7 +204,7 @@
           SIZE_DICTIONARY[oneCharSizeCandidate]
         ) {
           sizeRaw = oneCharSizeCandidate;
-          New Part NumberSize = SIZE_DICTIONARY[oneCharSizeCandidate];
+          NewPartNumberSize = SIZE_DICTIONARY[oneCharSizeCandidate];
           offsetAfterSize = 3;
         } else {
           if (normalized.length < 10) {
@@ -246,8 +246,8 @@
         const ignoredSuffix = normalized.slice(offsetAfterSize + 6);
 
         // Rule 3: Character 5 (Dielectric)
-        const New Part NumberDielectric = DIELECTRIC_DICTIONARY[dielectricRaw];
-        if (!New Part NumberDielectric) {
+        const NewPartNumberDielectric = DIELECTRIC_DICTIONARY[dielectricRaw];
+        if (!NewPartNumberDielectric) {
           return {
             lineNumber,
             rawInput: rawLine,
@@ -283,8 +283,8 @@
         }
 
         // Rule 6: Character 10 (Voltage)
-        const New Part NumberVoltage = VOLTAGE_DICTIONARY[voltageRaw];
-        if (!New Part NumberVoltage) {
+        const NewPartNumberVoltage = VOLTAGE_DICTIONARY[voltageRaw];
+        if (!NewPartNumberVoltage) {
           return {
             lineNumber,
             rawInput: rawLine,
@@ -297,7 +297,7 @@
 
         // Rule 7: Dynamic Taping/Packaging Suffix from final character of the Samsung MPN
         const lastCharRaw = normalized.charAt(normalized.length - 1);
-        let New Part NumberSuffix = 'NE';
+        let NewPartNumberSuffix = 'NE';
         let tapeRuleApplied = 'DEFAULT->NE';
 
         if (lastCharRaw === 'E') {
@@ -320,9 +320,9 @@
           tapeRuleApplied = 'DEFAULT->NE';
         }
 
-        const New Part NumberPrefix = 'C';
+        const NewPartNumberPrefix = 'C';
         // Final Assembly: [Prefix][Size][Dielectric][Voltage]-[Value][Tolerance][Suffix]
-        const output = `${New Part NumberPrefix}${New Part NumberSize}${New Part NumberDielectric}${New Part NumberVoltage}-${valueRaw}${toleranceRaw}${New Part NumberSuffix}`;
+        const output = `${NewPartNumberPrefix}${NewPartNumberSize}${NewPartNumberDielectric}${NewPartNumberVoltage}-${valueRaw}${toleranceRaw}${NewPartNumberSuffix}`;
 
         return {
           lineNumber,
@@ -622,11 +622,11 @@
                           <td className="py-2.5 px-4 font-sans text-slate-600 dark:text-slate-400">
                             {row.status === 'valid' && row.segments && (
                               <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono">
-                                <span>Size {row.segments.sizeRaw}→{row.segments.New Part NumberSize}</span>
+                                <span>Size {row.segments.sizeRaw}→{row.segments.NewPartNumberSize}</span>
                                 <span aria-hidden="true">·</span>
-                                <span>Diel {row.segments.dielectricRaw}→{row.segments.New Part NumberDielectric}</span>
+                                <span>Diel {row.segments.dielectricRaw}→{row.segments.NewPartNumberDielectric}</span>
                                 <span aria-hidden="true">·</span>
-                                <span>Volt {row.segments.voltageRaw}→{row.segments.New Part NumberVoltage}</span>
+                                <span>Volt {row.segments.voltageRaw}→{row.segments.NewPartNumberVoltage}</span>
                                 <span aria-hidden="true">·</span>
                                 <span>Val {row.segments.valueRaw}{row.segments.toleranceRaw}</span>
                                 <span aria-hidden="true">·</span>
@@ -753,7 +753,7 @@
                     {DISPLAY_SIZE_DICTIONARY.map((row) => (
                       <tr key={row.samsung} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                         <td className="py-2 px-4 font-semibold text-slate-900 dark:text-slate-100">{row.samsung}</td>
-                        <td className="py-2 px-4 text-blue-600 dark:text-blue-400 font-semibold">{row.New Part Number}</td>
+                        <td className="py-2 px-4 text-blue-600 dark:text-blue-400 font-semibold">{row.NewPartNumber}</td>
                         <td className="py-2 px-4 text-right text-slate-500 dark:text-slate-400 font-sans">{row.metric}</td>
                       </tr>
                     ))}
