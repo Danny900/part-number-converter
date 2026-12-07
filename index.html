@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Venkel IPN Batch Translator</title>
+    <title>Converted MLCC Number Batch Translator</title>
     <meta
       name="description"
-      content="Warehouse receiving batch utility for translating Samsung MLCC Manufacturer Part Numbers (MPNs) into Venkel Distributor Internal Part Numbers (IPNs) with strict 1:1 row alignment."
+      content="Warehouse receiving batch utility for translating Samsung MLCC Manufacturer Part Numbers (MPNs) into New Part Number Distributor Internal Part Numbers (IPNs) with strict 1:1 row alignment."
     />
-    <meta property="og:title" content="Venkel IPN Batch Translator" />
+    <meta property="og:title" content="Converted MLCC Number Batch Translator" />
     <meta
       property="og:description"
-      content="Warehouse receiving batch utility for translating Samsung MLCC Manufacturer Part Numbers (MPNs) into Venkel Distributor Internal Part Numbers (IPNs) with strict 1:1 row alignment."
+      content="Warehouse receiving batch utility for translating Samsung MLCC Manufacturer Part Numbers (MPNs) into New Part Number Distributor Internal Part Numbers (IPNs) with strict 1:1 row alignment."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -65,7 +65,7 @@
       const { useState, useRef, useEffect, useMemo } = React;
 
       // ============================================================================
-      // 1. SAMSUNG TO VENKEL TRANSLATION DICTIONARIES & ENGINE
+      // 1. SAMSUNG TO New Part Number TRANSLATION DICTIONARIES & ENGINE
       // ============================================================================
 
       const INVALID_MPN_MARKER = '[INVALID - CHECK MPN]';
@@ -88,16 +88,16 @@
       };
 
       const DISPLAY_SIZE_DICTIONARY = [
-        { samsung: '02 (2)', venkel: '01005', metric: '0402 Metric' },
-        { samsung: '03 (3)', venkel: '0201', metric: '0603 Metric' },
-        { samsung: '05 (5)', venkel: '0402', metric: '1005 Metric' },
-        { samsung: '10', venkel: '0603', metric: '1608 Metric' },
-        { samsung: '21', venkel: '0805', metric: '2012 Metric' },
-        { samsung: '31', venkel: '1206', metric: '3216 Metric' },
-        { samsung: '32', venkel: '1210', metric: '3225 Metric' },
-        { samsung: '42', venkel: '1808', metric: '4520 Metric' },
-        { samsung: '43', venkel: '1812', metric: '4532 Metric' },
-        { samsung: '55', venkel: '2220', metric: '5750 Metric' },
+        { samsung: '02 (2)', New Part Number: '01005', metric: '0402 Metric' },
+        { samsung: '03 (3)', New Part Number: '0201', metric: '0603 Metric' },
+        { samsung: '05 (5)', New Part Number: '0402', metric: '1005 Metric' },
+        { samsung: '10', New Part Number: '0603', metric: '1608 Metric' },
+        { samsung: '21', New Part Number: '0805', metric: '2012 Metric' },
+        { samsung: '31', New Part Number: '1206', metric: '3216 Metric' },
+        { samsung: '32', New Part Number: '1210', metric: '3225 Metric' },
+        { samsung: '42', New Part Number: '1808', metric: '4520 Metric' },
+        { samsung: '43', New Part Number: '1812', metric: '4532 Metric' },
+        { samsung: '55', New Part Number: '2220', metric: '5750 Metric' },
       ];
 
       const DIELECTRIC_DICTIONARY = {
@@ -173,7 +173,7 @@
 
         const normalized = trimmed.toUpperCase();
 
-        // Rule 1: Characters 1-2 (Type): CL -> Venkel prefix C
+        // Rule 1: Characters 1-2 (Type): CL -> New Part Number prefix C
         if (!normalized.startsWith('CL')) {
           return {
             lineNumber,
@@ -190,12 +190,12 @@
         const oneCharSizeCandidate = normalized.slice(2, 3);
 
         let sizeRaw = '';
-        let venkelSize = '';
+        let New Part NumberSize = '';
         let offsetAfterSize = 4;
 
         if (twoCharSizeCandidate.length === 2 && SIZE_DICTIONARY[twoCharSizeCandidate]) {
           sizeRaw = twoCharSizeCandidate;
-          venkelSize = SIZE_DICTIONARY[twoCharSizeCandidate];
+          New Part NumberSize = SIZE_DICTIONARY[twoCharSizeCandidate];
           offsetAfterSize = 4;
         } else if (
           (oneCharSizeCandidate === '2' ||
@@ -204,7 +204,7 @@
           SIZE_DICTIONARY[oneCharSizeCandidate]
         ) {
           sizeRaw = oneCharSizeCandidate;
-          venkelSize = SIZE_DICTIONARY[oneCharSizeCandidate];
+          New Part NumberSize = SIZE_DICTIONARY[oneCharSizeCandidate];
           offsetAfterSize = 3;
         } else {
           if (normalized.length < 10) {
@@ -246,8 +246,8 @@
         const ignoredSuffix = normalized.slice(offsetAfterSize + 6);
 
         // Rule 3: Character 5 (Dielectric)
-        const venkelDielectric = DIELECTRIC_DICTIONARY[dielectricRaw];
-        if (!venkelDielectric) {
+        const New Part NumberDielectric = DIELECTRIC_DICTIONARY[dielectricRaw];
+        if (!New Part NumberDielectric) {
           return {
             lineNumber,
             rawInput: rawLine,
@@ -283,8 +283,8 @@
         }
 
         // Rule 6: Character 10 (Voltage)
-        const venkelVoltage = VOLTAGE_DICTIONARY[voltageRaw];
-        if (!venkelVoltage) {
+        const New Part NumberVoltage = VOLTAGE_DICTIONARY[voltageRaw];
+        if (!New Part NumberVoltage) {
           return {
             lineNumber,
             rawInput: rawLine,
@@ -297,14 +297,14 @@
 
         // Rule 7: Dynamic Taping/Packaging Suffix from final character of the Samsung MPN
         const lastCharRaw = normalized.charAt(normalized.length - 1);
-        let venkelSuffix = 'NE';
+        let New Part NumberSuffix = 'NE';
         let tapeRuleApplied = 'DEFAULT->NE';
 
         if (lastCharRaw === 'E') {
-          venkelSuffix = 'NE';
+          New Part NumberSuffix = 'NE';
           tapeRuleApplied = 'E->NE';
         } else if (lastCharRaw === 'C') {
-          venkelSuffix = 'NP';
+          New Part NumberSuffix = 'NP';
           tapeRuleApplied = 'C->NP';
         } else if (strictTapeValidation) {
           return {
@@ -316,13 +316,13 @@
             errorReason: `Final character "${lastCharRaw}" is neither "E" (NE) nor "C" (NP) under strict tape validation`,
           };
         } else {
-          venkelSuffix = 'NE';
+          New Part NumberSuffix = 'NE';
           tapeRuleApplied = 'DEFAULT->NE';
         }
 
-        const venkelPrefix = 'C';
+        const New Part NumberPrefix = 'C';
         // Final Assembly: [Prefix][Size][Dielectric][Voltage]-[Value][Tolerance][Suffix]
-        const output = `${venkelPrefix}${venkelSize}${venkelDielectric}${venkelVoltage}-${valueRaw}${toleranceRaw}${venkelSuffix}`;
+        const output = `${New Part NumberPrefix}${New Part NumberSize}${New Part NumberDielectric}${New Part NumberVoltage}-${valueRaw}${toleranceRaw}${New Part NumberSuffix}`;
 
         return {
           lineNumber,
@@ -340,13 +340,13 @@
             ignoredSuffix,
             lastCharRaw,
             tapeRuleApplied,
-            venkelPrefix,
-            venkelSize,
-            venkelDielectric,
-            venkelVoltage,
-            venkelValue: valueRaw,
-            venkelTolerance: toleranceRaw,
-            venkelSuffix,
+            NewPartNumberPrefix,
+            NewPartNumberSize,
+            NewPartNumberDielectric,
+            NewPartNumberVoltage,
+            NewPartNumberValue: valueRaw,
+            NewPartNumberTolerance: toleranceRaw,
+            NewPartNumberSuffix,
           },
         };
       }
@@ -567,7 +567,7 @@
                     <tr>
                       <th className="py-2.5 px-4 font-medium w-16 font-mono">Row #</th>
                       <th className="py-2.5 px-4 font-medium">Samsung MPN (Input)</th>
-                      <th className="py-2.5 px-4 font-medium">Venkel IPN (Output)</th>
+                      <th className="py-2.5 px-4 font-medium">Converted MLCC Number (Output)</th>
                       <th className="py-2.5 px-4 font-medium">Status</th>
                       <th className="py-2.5 px-4 font-medium">Parsed Token Breakdown / Diagnostic</th>
                     </tr>
@@ -622,11 +622,11 @@
                           <td className="py-2.5 px-4 font-sans text-slate-600 dark:text-slate-400">
                             {row.status === 'valid' && row.segments && (
                               <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono">
-                                <span>Size {row.segments.sizeRaw}→{row.segments.venkelSize}</span>
+                                <span>Size {row.segments.sizeRaw}→{row.segments.New Part NumberSize}</span>
                                 <span aria-hidden="true">·</span>
-                                <span>Diel {row.segments.dielectricRaw}→{row.segments.venkelDielectric}</span>
+                                <span>Diel {row.segments.dielectricRaw}→{row.segments.New Part NumberDielectric}</span>
                                 <span aria-hidden="true">·</span>
-                                <span>Volt {row.segments.voltageRaw}→{row.segments.venkelVoltage}</span>
+                                <span>Volt {row.segments.voltageRaw}→{row.segments.New Part NumberVoltage}</span>
                                 <span aria-hidden="true">·</span>
                                 <span>Val {row.segments.valueRaw}{row.segments.toleranceRaw}</span>
                                 <span aria-hidden="true">·</span>
@@ -667,10 +667,10 @@
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
                 <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                  Samsung to Venkel Translation Specification
+                  Samsung to New Part Number Translation Specification
                 </h2>
                 <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
-                  Deterministic character-position mapping table used by the warehouse receiving engine. The final character of the Samsung MPN dynamically determines the Venkel packaging suffix (<code className="font-mono font-semibold text-slate-900 dark:text-slate-100">E → NE</code>, <code className="font-mono font-semibold text-slate-900 dark:text-slate-100">C → NP</code>, otherwise defaults to <code className="font-mono font-semibold text-slate-900 dark:text-slate-100">NE</code> or flags <code className="font-mono font-semibold text-rose-600 dark:text-rose-400">[INVALID TAPE CODE]</code> in strict mode).
+                  Deterministic character-position mapping table used by the warehouse receiving engine. The final character of the Samsung MPN dynamically determines the New Part Number packaging suffix (<code className="font-mono font-semibold text-slate-900 dark:text-slate-100">E → NE</code>, <code className="font-mono font-semibold text-slate-900 dark:text-slate-100">C → NP</code>, otherwise defaults to <code className="font-mono font-semibold text-slate-900 dark:text-slate-100">NE</code> or flags <code className="font-mono font-semibold text-rose-600 dark:text-rose-400">[INVALID TAPE CODE]</code> in strict mode).
                 </p>
               </div>
               <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
@@ -745,7 +745,7 @@
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-950/50">
                       <th className="py-2.5 px-4 font-medium">Samsung</th>
-                      <th className="py-2.5 px-4 font-medium">Venkel EIA</th>
+                      <th className="py-2.5 px-4 font-medium">New Part Number EIA</th>
                       <th className="py-2.5 px-4 font-medium text-right font-sans">Reference</th>
                     </tr>
                   </thead>
@@ -753,7 +753,7 @@
                     {DISPLAY_SIZE_DICTIONARY.map((row) => (
                       <tr key={row.samsung} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                         <td className="py-2 px-4 font-semibold text-slate-900 dark:text-slate-100">{row.samsung}</td>
-                        <td className="py-2 px-4 text-blue-600 dark:text-blue-400 font-semibold">{row.venkel}</td>
+                        <td className="py-2 px-4 text-blue-600 dark:text-blue-400 font-semibold">{row.New Part Number}</td>
                         <td className="py-2 px-4 text-right text-slate-500 dark:text-slate-400 font-sans">{row.metric}</td>
                       </tr>
                     ))}
@@ -772,7 +772,7 @@
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-950/50">
                       <th className="py-2.5 px-4 font-medium">Samsung</th>
-                      <th className="py-2.5 px-4 font-medium text-right">Venkel Dielectric</th>
+                      <th className="py-2.5 px-4 font-medium text-right">New Part Number Dielectric</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
@@ -797,7 +797,7 @@
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-950/50">
                       <th className="py-2.5 px-4 font-medium">Samsung</th>
-                      <th className="py-2.5 px-4 font-medium">Venkel Code</th>
+                      <th className="py-2.5 px-4 font-medium">New Part Number Code</th>
                       <th className="py-2.5 px-4 font-medium text-right font-sans">Rated Voltage</th>
                     </tr>
                   </thead>
@@ -937,7 +937,7 @@
         };
 
         const handleDownloadCsv = () => {
-          const csvLines = ['"Row","Samsung_MPN","Venkel_IPN","Status"'];
+          const csvLines = ['"Row","Samsung_MPN","New Part Number_IPN","Status"'];
           for (const row of batchResult.rows) {
             const escapedIn = row.trimmedInput.replace(/"/g, '""');
             const escapedOut = row.output.replace(/"/g, '""');
@@ -947,7 +947,7 @@
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.href = url;
-          link.download = 'venkel-ipn-batch-output.csv';
+          link.download = 'New Part Number-ipn-batch-output.csv';
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
@@ -978,7 +978,7 @@
                 href="#workspace"
                 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
               >
-                Venkel IPN Translator
+                Converted MLCC Number Translator
               </a>
 
               <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400">
@@ -1015,12 +1015,12 @@
                   <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
                     <span>Warehouse Receiving Utility</span>
                     <span aria-hidden="true">·</span>
-                    <span>Samsung MLCC to Venkel IPN</span>
+                    <span>Samsung MLCC to Converted MLCC Number</span>
                     <span aria-hidden="true">·</span>
                     <span>Dynamic E→NE / C→NP Suffix</span>
                   </div>
                   <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-                    Samsung MLCC to Venkel IPN Batch Converter
+                    Samsung MLCC to Converted MLCC Number Batch Converter
                   </h1>
                   <p className="text-sm text-slate-600 dark:text-slate-400">
                     Paste a column of Samsung part numbers directly from Excel or your receiving sheet. Blank rows remain blank and invalid MPNs output{' '}
@@ -1220,10 +1220,10 @@
                 <div className="flex flex-col border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 overflow-hidden">
                   <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-800/50">
                     <label
-                      htmlFor="venkel-ipn-output"
+                      htmlFor="New Part Number-ipn-output"
                       className="text-xs font-semibold text-slate-900 dark:text-slate-100"
                     >
-                      Venkel IPN Batch Output (Read-Only)
+                      Converted MLCC Number Batch Output (Read-Only)
                     </label>
                     <div className="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
                       <span>{outputLineCount} rows</span>
@@ -1253,13 +1253,13 @@
                     </div>
 
                     <textarea
-                      id="venkel-ipn-output"
+                      id="New Part Number-ipn-output"
                       ref={outputTextareaRef}
                       value={batchResult.outputText}
                       readOnly
                       onScroll={() => handleSyncScroll('output')}
                       spellCheck={false}
-                      placeholder="Converted Venkel IPNs appear here with strict 1:1 line mapping..."
+                      placeholder="Converted Converted MLCC Numbers appear here with strict 1:1 line mapping..."
                       className="flex-1 w-full p-4 font-mono text-sm leading-6 bg-slate-50/40 dark:bg-slate-950/30 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none resize-none overflow-y-auto whitespace-pre"
                     />
                   </div>
@@ -1272,7 +1272,7 @@
 
             <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-4 mt-12">
               <div className="max-w-[1360px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-                <span>Venkel IPN Batch Translator · Single-File GitHub Pages Edition (React + Babel CDN)</span>
+                <span>Converted MLCC Number Batch Translator · Single-File GitHub Pages Edition (React + Babel CDN)</span>
                 <div className="flex items-center gap-4">
                   <button
                     type="button"
